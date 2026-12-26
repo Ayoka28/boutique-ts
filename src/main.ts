@@ -1,6 +1,6 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
-import { formatPrix, estTri, trierProduits } from "./outils.ts";
+import { formatPrix, estTri, trierProduits, panierVersTexte, texteVersPanier } from "./outils.ts";
 import {
   ajouterAuPanier,
   nombreArticles,
@@ -36,6 +36,11 @@ const messagePromo = trouver<HTMLParagraphElement>("#message-promo");
 const zoneSousTotal = trouver<HTMLElement>("#sous-total");
 const zoneRemise = trouver<HTMLElement>("#remise");
 const zoneLivraison = trouver<HTMLElement>("#livraison");
+const CLE_PANIER = "boutique-panier";
+let panier: LignePanier[] = texteVersPanier(
+  localStorage.getItem(CLE_PANIER),
+  catalogue,
+);
 
 let codePromoActif = "";
 let triActuel: Tri = "aucun";
@@ -59,8 +64,6 @@ choixTri.addEventListener("change", () => {
     afficherCatalogue();
   }
 });
-
-let panier: LignePanier[] =[];
 
 boutonVider.addEventListener("click", () => {
   if (panier.length === 0) return;
@@ -198,6 +201,7 @@ function afficherPanier(): void {
   zoneLivraison.textContent =
     resume.livraison === 0 ? "Offerte" : formatPrix(resume.livraison);
   zoneTotal.textContent = formatPrix(resume.total);
+  localStorage.setItem(CLE_PANIER, panierVersTexte(panier));
 }
 
 champRecherche.addEventListener("input", afficherCatalogue);
