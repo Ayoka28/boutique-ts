@@ -27,7 +27,7 @@ const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 let panier: LignePanier[] =[];
 
 function creerCarte(produit: Produit): HTMLElement {
-  const carte = document.createElement("article")
+  const carte = document.createElement("article");
   carte.className = "carte";
 
   const titre = document.createElement("h3");
@@ -46,7 +46,7 @@ function creerCarte(produit: Produit): HTMLElement {
   } else {
     bouton.textContent = "Ajouter au panier";
     bouton.addEventListener("click", () => {
-      panier = ajouterAuPanier(panier, produit)
+      panier = ajouterAuPanier(panier, produit);
       afficherPanier();
     });
   }
@@ -55,8 +55,28 @@ function creerCarte(produit: Produit): HTMLElement {
   return carte;
 }
 
+function produitsAffiches(): Produit[] {
+  const categorieChoisie = filtreCategorie.value;
+  const terme = champRecherche.value.trim().toLowerCase();
+
+  return catalogue.filter((produit) => {
+    const correspondCategorie =
+      categorieChoisie === "toutes" || produit.categorie === categorieChoisie;
+    const correspondNom = produit.nom.toLowerCase().includes(terme);
+    return correspondCategorie && correspondNom;     
+  });
+}
+
 function afficherCatalogue(): void {
-  zoneCatalogue.replaceChildren(...catalogue.map(creerCarte));
+  const produits = produitsAffiches();
+
+  if (produits.length ===0){
+    const message = document.createElement("p");
+    message.textContent = "Aucun produit ne correspond à votre recherche.";
+    zoneCatalogue.replaceChildren(message);
+    return;
+  }
+  zoneCatalogue.replaceChildren(...produits.map(creerCarte));
 }
 
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
@@ -83,6 +103,9 @@ function afficherPanier(): void {
   zoneTotal.textContent = formatPrix(totalPanier(panier));
   compteur.textContent = String(nombreArticles(panier));
 }
+
+champRecherche.addEventListener("input", afficherCatalogue);
+filtreCategorie.addEventListener("change", afficherCatalogue);
 
 afficherCatalogue();
 afficherPanier();
