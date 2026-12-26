@@ -8,6 +8,8 @@ import {
   retirerDuPanier,
   totalPanier,
   changerQuantite,
+  codeValide,
+  resumeCommande,
 } from "./panier.ts"
 import type { LignePanier, Produit, Tri } from "./type.ts";
 
@@ -28,7 +30,28 @@ const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie")
 const panierVide = trouver<HTMLParagraphElement>("#panier-vide");
 const boutonVider = trouver<HTMLButtonElement>("#vider-panier");
 const choixTri = trouver<HTMLSelectElement>("#tri");
+const formPromo = trouver<HTMLFormElement>("#form-promo");
+const champPromo = trouver<HTMLInputElement>("#code-promo");
+const messagePromo = trouver<HTMLParagraphElement>("#message-promo");
+const zoneSousTotal = trouver<HTMLElement>("#sous-total");
+const zoneRemise = trouver<HTMLElement>("#remise");
+const zoneLivraison = trouver<HTMLElement>("#livraison");
+
+let codePromoActif = "";
 let triActuel: Tri = "aucun";
+
+formPromo.addEventListener("submit", (event) => {
+  event.preventDefault();
+  codePromoActif = champPromo.value;
+
+  if (codeValide(codePromoActif)) {
+    messagePromo.textContent = "Code TERANGA10 appliqué : 10 % de remise.";
+  } else {
+    messagePromo.textContent = "Code inconnu.";
+  }
+
+  afficherPanier();
+});
 
 choixTri.addEventListener("change", () => {
   if (estTri(choixTri.value)) {
@@ -168,6 +191,13 @@ function afficherPanier(): void {
   listePanier.replaceChildren(...panier.map(creerLignePanier));
   zoneTotal.textContent = formatPrix(totalPanier(panier));
   compteur.textContent = String(nombreArticles(panier));
+
+  const resume = resumeCommande(panier, codePromoActif);
+  zoneSousTotal.textContent = formatPrix(resume.sousTotal);
+  zoneRemise.textContent = formatPrix(resume.remise);
+  zoneLivraison.textContent =
+    resume.livraison === 0 ? "Offerte" : formatPrix(resume.livraison);
+  zoneTotal.textContent = formatPrix(resume.total);
 }
 
 champRecherche.addEventListener("input", afficherCatalogue);
