@@ -4,7 +4,7 @@ export type Categorie =
    | "accessoires"
    | "maison";
 
-export type produit = {
+export type Produit = {
     readonly id: number;
     nom: string;
     prix: number;
@@ -14,6 +14,6 @@ export type produit = {
 };
 
 export type LignePanier = {
-    produit: produit;
+    produit: Produit;
     quantite: number;
 };
