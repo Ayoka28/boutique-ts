@@ -1,6 +1,6 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
-import { formatPrix } from "./outils.ts";
+import { formatPrix, estTri, trierProduits } from "./outils.ts";
 import {
   ajouterAuPanier,
   nombreArticles,
@@ -9,7 +9,7 @@ import {
   totalPanier,
   changerQuantite,
 } from "./panier.ts"
-import type { LignePanier, Produit } from "./type.ts";
+import type { LignePanier, Produit, Tri } from "./type.ts";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -26,7 +26,16 @@ const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie")
 const panierVide = trouver<HTMLParagraphElement>("#panier-vide");
-const boutonVider = trouver<HTMLButtonElement>("#vider-panier");;
+const boutonVider = trouver<HTMLButtonElement>("#vider-panier");
+const choixTri = trouver<HTMLSelectElement>("#tri");
+let triActuel: Tri = "aucun";
+
+choixTri.addEventListener("change", () => {
+  if (estTri(choixTri.value)) {
+    triActuel = choixTri.value;
+    afficherCatalogue();
+  }
+});
 
 let panier: LignePanier[] =[];
 
@@ -85,13 +94,15 @@ function creerCarte(produit: Produit): HTMLElement {
 function produitsAffiches(): Produit[] {
   const categorieChoisie = filtreCategorie.value;
   const terme = champRecherche.value.trim().toLowerCase();
-
-  return catalogue.filter((produit) => {
+  
+  const filtres = catalogue.filter((produit) => {
     const correspondCategorie =
       categorieChoisie === "toutes" || produit.categorie === categorieChoisie;
     const correspondNom = produit.nom.toLowerCase().includes(terme);
-    return correspondCategorie && correspondNom;     
+    return correspondCategorie && correspondNom;  
   });
+
+  return trierProduits(filtres, triActuel);
 }
 
 function afficherCatalogue(): void {
